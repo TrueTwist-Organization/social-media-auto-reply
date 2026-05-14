@@ -1,0 +1,182 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "omnichannel-webhook",
+        "options": {}
+      },
+      "id": "e1f1c241-d5b8-4c9f-b04f-1234567890ab",
+      "name": "Webhook (WhatsApp/FB/IG)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "12345678-1234-1234-1234-123456789012"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "messages": {
+          "messageValues": [
+            {
+              "role": "system",
+              "content": "You are an AI customer support assistant for Indian small businesses. You support WhatsApp, Instagram, and FB Messenger. Reply in a mix of Hindi and English. Detect if the user wants an FAQ answer, needs to talk to a human (support ticket), or is asking about discounts/offers. Output JSON format: {\"intent\": \"faq | ticket | offer\", \"reply_message\": \"your friendly reply here\"}"
+            },
+            {
+              "content": "={{$json.body.message}}"
+            }
+          ]
+        }
+      },
+      "id": "a2b2c3d4-e5f6-4a5b-8c9d-abcdef123456",
+      "name": "OpenAI Intent & Reply",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json.message.content}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "ticket",
+              "operation": "contains",
+              "outputKey": "Ticket"
+            },
+            {
+              "value2": "offer",
+              "operation": "contains",
+              "outputKey": "Offer"
+            }
+          ]
+        },
+        "fallbackOutput": "FAQ/Auto-Reply"
+      },
+      "id": "f5e4d3c2-b1a0-4987-6543-210fedcba987",
+      "name": "Route by Intent",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        750,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.chatflowai.in/create-ticket",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "channel",
+              "value": "={{$node[\"Webhook (WhatsApp/FB/IG)\"].json[\"body\"][\"channel\"]}}"
+            },
+            {
+              "name": "user_id",
+              "value": "={{$node[\"Webhook (WhatsApp/FB/IG)\"].json[\"body\"][\"user_id\"]}}"
+            },
+            {
+              "name": "query",
+              "value": "={{$node[\"Webhook (WhatsApp/FB/IG)\"].json[\"body\"][\"message\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1d2e3f4-5678-90ab-cdef-123456789012",
+      "name": "Create Support Ticket in Dashboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1050,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.whatsapp.com/send",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{$node[\"Webhook (WhatsApp/FB/IG)\"].json[\"body\"][\"user_id\"]}}"
+            },
+            {
+              "name": "text",
+              "value": "={{$node[\"OpenAI Intent & Reply\"].json[\"message\"][\"content\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1a2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Send Reply via WhatsApp/FB/IG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1050,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook (WhatsApp/FB/IG)": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Intent & Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Intent & Reply": {
+      "main": [
+        [
+          {
+            "node": "Route by Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Intent": {
+      "main": [
+        [
+          {
+            "node": "Create Support Ticket in Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reply via WhatsApp/FB/IG",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reply via WhatsApp/FB/IG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

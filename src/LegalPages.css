@@ -1,0 +1,75 @@
+/* --- LEGAL PAGES MOBILE RESPONSIVE --- */
+.legal-container {
+  min-height: 100vh;
+  background: var(--bg-color);
+  color: white;
+  padding: 100px 20px;
+  padding-top: 150px;
+  position: relative;
+  overflow: hidden;
+}
+
+.legal-content-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.legal-main-card {
+  padding: 60px;
+  border-radius: 32px;
+  background: rgba(10, 15, 20, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.legal-title {
+  font-size: 56px;
+  font-weight: 900;
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  margin-top: 40px;
+}
+
+@media (max-width: 768px) {
+  .legal-container {
+    padding-top: 100px;
+    padding-bottom: 50px;
+  }
+
+  .legal-main-card {
+    padding: 25px 15px !important;
+    border-radius: 16px !important;
+  }
+
+  .legal-title {
+    font-size: 28px !important;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr !important;
+    gap: 30px !important;
+  }
+
+  .glass-card-premium {
+    padding: 25px 15px !important; /* Smaller padding on mobile */
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  h3 {
+    font-size: 1.2rem !important;
+  }
+
+  p {
+    font-size: 0.95rem !important;
+  }
+}

@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  password     String
+  fullName     String
+  businessName String
+  industry     String?
+  createdAt    DateTime @default(now())
+
+  sessions          Session[]
+  whatsappAccount   WhatsappAccount?
+  instagramAccount  InstagramAccount?
+  facebookPage      FacebookPage?
+  autoReplies       AutoReply[]
+  shop              Shop?
+}
+
+model Shop {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName   String?
+  ownerName      String?
+  category       String?
+  pricingDetails String?
+  openingHours   String?
+  discount       String?
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model WhatsappAccount {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phoneNumber String   @unique
+  phoneId     String?
+  wabaId      String?
+  token       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model InstagramAccount {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username  String   @unique
+  accountId String?
+  token     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model FacebookPage {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pageName  String
+  pageId    String   @unique
+  token     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model AutoReply {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // greeting, price, delivery, hours, support
+  content   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, type])
+}

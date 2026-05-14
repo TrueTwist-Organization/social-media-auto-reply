@@ -1,0 +1,504 @@
+:root {
+  --wizard-bg: #0d1117;
+  --wizard-card: #161b22;
+  --wizard-border: rgba(255, 255, 255, 0.1);
+  --accent-blue: #00d4ff;
+  --accent-purple: #22c55e;
+  --meta-blue: #1877F2;
+  --insta-pink: #E1306C;
+  --success-green: #23d160;
+  --text-main: #ffffff;
+  --text-dim: #8b949e;
+}
+
+.wizard-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(10px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wizard-container {
+  width: 100%;
+  max-width: 750px;
+  max-height: 90vh;
+  background: var(--wizard-bg);
+  border: 1px solid var(--wizard-border);
+  border-radius: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 212, 255, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* PROGRESS BAR */
+.wizard-progress {
+  display: flex;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--wizard-border);
+  justify-content: space-between;
+}
+
+.progress-segment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.progress-segment:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 60%;
+  width: 80%;
+  height: 2px;
+  background: var(--wizard-border);
+  z-index: 1;
+}
+
+.progress-segment.active:not(:last-child)::after {
+  background: linear-gradient(90deg, var(--accent-blue), var(--wizard-border));
+}
+
+.seg-dot {
+  width: 32px;
+  height: 32px;
+  background: var(--wizard-card);
+  border: 2px solid var(--wizard-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.active .seg-dot {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #000;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+.seg-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.active .seg-label {
+  color: var(--accent-blue);
+}
+
+/* CONTENT AREA */
+.wizard-content {
+  padding: 50px;
+  min-height: 450px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.wizard-step-body h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  background: linear-gradient(to right, #fff, var(--text-dim));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wizard-step-body p {
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 500px;
+  margin-bottom: 35px;
+}
+
+.platform-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+  color: #fff;
+}
+
+.whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); box-shadow: 0 10px 20px rgba(37, 211, 102, 0.2); }
+.instagram { background: linear-gradient(135deg, #833AB4, #FD1D1D, #FCAF45); box-shadow: 0 10px 20px rgba(225, 48, 108, 0.2); }
+.facebook { background: linear-gradient(135deg, #1877F2, #0052D4); box-shadow: 0 10px 20px rgba(24, 119, 242, 0.2); }
+
+/* INPUTS */
+.input-group-pro {
+  width: 100%;
+  max-width: 400px;
+  text-align: left;
+  margin-bottom: 25px;
+}
+
+.input-group-pro label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.input-with-prefix {
+  display: flex;
+  background: var(--wizard-card);
+  border: 1px solid var(--wizard-border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.input-with-prefix:focus-within {
+  border-color: var(--accent-blue);
+}
+
+.input-with-prefix span {
+  padding: 15px 20px;
+  background: rgba(255,255,255,0.05);
+  font-weight: 700;
+  color: #fff;
+  border-right: 1px solid var(--wizard-border);
+}
+
+.input-with-prefix input {
+  background: transparent;
+  border: none;
+  padding: 15px 20px;
+  color: #fff;
+  font-size: 16px;
+  width: 100%;
+  outline: none;
+}
+
+/* Fix Browser Autofill weird white backgrounds */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+    -webkit-box-shadow: 0 0 0 30px var(--wizard-card) inset !important;
+    -webkit-text-fill-color: white !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+.btn-wizard-primary {
+  width: 100%;
+  max-width: 400px;
+  padding: 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent-blue);
+  color: #000;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.btn-wizard-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+}
+
+.btn-wizard-primary.glow {
+  background: linear-gradient(135deg, var(--accent-blue), #22c55e);
+  color: #fff;
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+}
+
+/* CARDS */
+.connected-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--success-green);
+  padding: 20px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-align: left;
+}
+
+.connected-card img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.connected-card h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.connected-card span {
+  font-size: 12px;
+  color: var(--success-green);
+}
+
+.check-icon {
+  margin-left: auto;
+  color: var(--success-green);
+}
+
+/* META CONNECT */
+.btn-meta-connect {
+  width: 100%;
+  max-width: 400px;
+  padding: 15px;
+  border-radius: 12px;
+  border: none;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.btn-meta-connect.fb {
+  background: var(--meta-blue);
+  color: #fff;
+}
+
+.security-note {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* SIGNUP FORM */
+.signup-form .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 30px;
+}
+
+.input-group-pro.full { grid-column: span 2; }
+
+.input-group-pro > input, .input-group-pro > select, .signup-form input, .signup-form select {
+  width: 100%;
+  background: var(--wizard-card);
+  border: 1px solid var(--wizard-border);
+  padding: 15px;
+  border-radius: 10px;
+  color: #fff;
+  outline: none;
+}
+
+/* REPLIES */
+.replies-list {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.reply-item {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--wizard-border);
+  border-radius: 12px;
+  padding: 15px;
+  text-align: left;
+}
+
+.reply-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.reply-item textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  resize: none;
+  height: 50px;
+  outline: none;
+}
+
+/* ANIMATIONS */
+.animate-in {
+  animation: slideIn 0.5s ease forwards;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.check-pulse {
+  width: 100px;
+  height: 100px;
+  background: var(--success-green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 30px;
+  animation: pulseSuccess 2s infinite;
+}
+
+@keyframes pulseSuccess {
+  0% { box-shadow: 0 0 0 0 rgba(35, 209, 96, 0.4); }
+  70% { box-shadow: 0 0 0 30px rgba(35, 209, 96, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(35, 209, 96, 0); }
+}
+
+/* FOOTER */
+.wizard-footer {
+  padding: 30px 50px;
+  background: rgba(255,255,255,0.01);
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--wizard-border);
+}
+
+.btn-prev {
+  background: transparent;
+  border: 1px solid var(--wizard-border);
+  color: var(--text-dim);
+  padding: 12px 25px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.btn-next-step {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--accent-blue);
+  color: var(--accent-blue);
+  padding: 12px 30px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+
+/* Mobile Responsiveness for Wizard */
+@media (max-width: 768px) {
+  .wizard-container {
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    max-width: 100%;
+  }
+
+  .wizard-progress {
+    padding: 15px;
+    gap: 5px;
+  }
+  
+  .wizard-progress span {
+    font-size: 10px;
+    display: none;
+  }
+
+  .signup-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .input-group-pro.full {
+    grid-column: span 1;
+  }
+  
+  .wizard-content {
+    padding: 20px;
+  }
+
+  .wizard-footer {
+    padding: 20px;
+  }
+  
+  /* Fallbacks for any other grids */
+  .platform-grid, .industry-grid, .templates-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+/* NEW ANIMATIONS FOR WHATSAPP STEP */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+.loader-pro {
+  animation: spin 1s linear infinite;
+}
+
+.status-success-inner {
+  animation: slideUp 0.5s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.waiting-pill {
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.2); }
+  70% { box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+

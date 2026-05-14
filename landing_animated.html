@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ChatFlow AI - Premium 2026 SaaS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- GSAP and ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  color: white;
+  overflow-x: hidden;
+  background: #020817; /* Base background, manipulated by GSAP */
+}
+
+/* Fixed WebGL Canvas */
+#webgl-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(15, 28, 58, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* Buttons */
+.btn-blue {
+  background: #00E5FF;
+  color: #001018;
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.45);
+  transition: all 0.3s ease;
+}
+.btn-blue:hover { box-shadow: 0 0 50px rgba(0, 229, 255, 0.8); transform: scale(1.05); }
+
+.btn-green {
+  background: #22FF99;
+  color: #001018;
+  box-shadow: 0 0 30px rgba(34, 255, 153, 0.45);
+  transition: all 0.3s ease;
+}
+.btn-green:hover { box-shadow: 0 0 50px rgba(34, 255, 153, 0.8); transform: scale(1.05); }
+
+/* Scrolling Sections */
+.scroll-section {
+  position: relative;
+  min-height: 150vh; /* Extra height to allow scrolling through the 3D space */
+  display: flex;
+  align-items: center;
+  padding: 0 10%;
+  pointer-events: none; /* Let mouse interact with canvas behind */
+}
+.scroll-content {
+  pointer-events: auto; /* Re-enable pointer events for buttons/content */
+  width: 100%;
+  max-width: 500px;
+}
+.content-right {
+  margin-left: auto;
+}
+
+/* Glow details */
+.glow-wa { text-shadow: 0 0 20px rgba(34, 197, 94, 0.8); }
+.glow-ig { text-shadow: 0 0 20px rgba(236, 72, 153, 0.8); }
+.glow-fb { text-shadow: 0 0 20px rgba(37, 99, 235, 0.8); }
+
+</style>
+</head>
+
+<body>
+
+<!-- WebGL Background -->
+<canvas id="webgl-canvas"></canvas>
+
+<!-- MAIN HERO (Intro) -->
+<section class="scroll-section" id="section-intro" style="min-height: 100vh;">
+  <div class="scroll-content">
+    <div class="glass inline-block px-4 py-2 rounded-full text-cyan-300 text-sm mb-6">
+      2026 AI Automation Platform
+    </div>
+    <h1 class="text-5xl lg:text-7xl font-black leading-tight">
+      Manage All Customer Chats in <span class="text-cyan-300">One Smart Dashboard</span>
+    </h1>
+    <p class="text-slate-300 text-lg mt-6 max-w-xl">
+      Scroll down to explore the omnichannel universe. Watch the camera fly through our 3D ecosystem.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 mt-8">
+      <a href="#" class="btn-blue px-8 py-4 rounded-2xl font-bold">Start Free Trial</a>
+      <a href="#" class="btn-green px-8 py-4 rounded-2xl font-bold">Book Demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: WHATSAPP -->
+<section class="scroll-section" id="section-whatsapp">
+  <div class="scroll-content content-right glass p-10 rounded-[32px]">
+    <h2 class="text-5xl font-black text-green-400 glow-wa mb-4">WhatsApp</h2>
+    <p class="text-slate-300 text-lg">
+      Automate order confirmations, COD verifications, and customer support queries directly on the world's most popular messaging app.
+    </p>
+    <ul class="mt-6 space-y-3 text-slate-300">
+      <li>✔ Instant AI Replies</li>
+      <li>✔ Product Catalogs Integration</li>
+      <li>✔ Hindi & Regional Languages</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SECTION: INSTAGRAM -->
+<section class="scroll-section" id="section-instagram">
+  <div class="scroll-content glass p-10 rounded-[32px]">
+    <h2 class="text-5xl font-black text-pink-400 glow-ig mb-4">Instagram</h2>
+    <p class="text-slate-300 text-lg">
+      Convert your followers into paying customers. Auto-reply to Story mentions, DMs, and comments automatically.
+    </p>
+    <ul class="mt-6 space-y-3 text-slate-300">
+      <li>✔ Auto DM on Comment</li>
+      <li>✔ Story Mention Rewards</li>
+      <li>✔ Reel Lead Generation</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SECTION: FACEBOOK -->
+<section class="scroll-section" id="section-facebook">
+  <div class="scroll-content content-right glass p-10 rounded-[32px]">
+    <h2 class="text-5xl font-black text-blue-400 glow-fb mb-4">Facebook</h2>
+    <p class="text-slate-300 text-lg">
+      Capture leads from your Facebook Ads directly into the unified inbox. Qualify prospects 24/7 without human intervention.
+    </p>
+    <ul class="mt-6 space-y-3 text-slate-300">
+      <li>✔ Messenger Ad Automation</li>
+      <li>✔ Page Comment Replies</li>
+      <li>✔ Unified Ticket Assignment</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="min-h-screen flex items-center justify-center px-6" style="padding-bottom: 100px;">
+  <div class="glass p-16 rounded-[40px] text-center max-w-4xl mx-auto w-full" style="pointer-events: auto;">
+    <h2 class="text-5xl font-black mb-6">One AI to Rule Them All</h2>
+    <p class="text-slate-300 text-xl mb-10">Experience the future of customer support today.</p>
+    <div class="flex justify-center gap-6">
+      <a href="#" class="btn-blue px-10 py-4 rounded-2xl font-bold text-lg">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3D WEBGL SCRIPT -->
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 1. SCENE SETUP
+  const canvas = document.getElementById('webgl-canvas');
+  const scene = new THREE.Scene();
+  // Add some fog for depth matching needle.tools
+  scene.fog = new THREE.FogExp2(0x020817, 0.04);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 5); // Start position
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // 2. LIGHTING
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  const pointLight1 = new THREE.PointLight(0xffffff, 1, 100);
+  pointLight1.position.set(5, 5, 5);
+  scene.add(pointLight1);
+
+  // 3. 3D OBJECTS CREATION
+  function createGlassMaterial(colorHex) {
+    return new THREE.MeshPhysicalMaterial({
+      color: colorHex,
+      metalness: 0.2,
+      roughness: 0.1,
+      transmission: 0.9, // glass effect
+      ior: 1.5,
+      thickness: 0.5,
+      transparent: true,
+      opacity: 0.9
+    });
+  }
+
+  // A. WhatsApp: Green Sphere
+  const waGeom = new THREE.SphereGeometry(1.5, 64, 64);
+  const waMat = createGlassMaterial(0x22c55e);
+  const waMesh = new THREE.Mesh(waGeom, waMat);
+  waMesh.position.set(-2.5, 0, -10);
+  scene.add(waMesh);
+
+  const waGlow = new THREE.PointLight(0x22c55e, 2, 10);
+  waGlow.position.copy(waMesh.position);
+  scene.add(waGlow);
+
+  // B. Instagram: Pink/Orange Torus
+  const igGeom = new THREE.TorusGeometry(1.5, 0.5, 32, 100);
+  const igMat = createGlassMaterial(0xec4899);
+  const igMesh = new THREE.Mesh(igGeom, igMat);
+  igMesh.position.set(2.5, 0, -25);
+  scene.add(igMesh);
+
+  const igGlow = new THREE.PointLight(0xf97316, 2, 10);
+  igGlow.position.copy(igMesh.position);
+  scene.add(igGlow);
+
+  // C. Facebook: Blue Box
+  const fbGeom = new THREE.BoxGeometry(2, 2, 2);
+  const fbMat = createGlassMaterial(0x3b82f6);
+  const fbMesh = new THREE.Mesh(fbGeom, fbMat);
+  fbMesh.position.set(-2.5, 0, -40);
+  scene.add(fbMesh);
+
+  const fbGlow = new THREE.PointLight(0x2563eb, 2, 10);
+  fbGlow.position.copy(fbMesh.position);
+  scene.add(fbGlow);
+
+  // D. Particles in background
+  const particlesGeo = new THREE.BufferGeometry();
+  const particlesCount = 800;
+  const posArray = new Float32Array(particlesCount * 3);
+  for(let i=0; i<particlesCount*3; i++){
+    if (i % 3 === 2) {
+      posArray[i] = (Math.random() - 0.5) * 80 - 30; // z
+    } else {
+      posArray[i] = (Math.random() - 0.5) * 30; // x and y
+    }
+  }
+  particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+  const particlesMat = new THREE.PointsMaterial({ size: 0.05, color: 0xffffff, transparent: true, opacity: 0.3 });
+  const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+  scene.add(particlesMesh);
+
+  // 4. ANIMATION & PARALLAX
+  let mouseX = 0;
+  let mouseY = 0;
+  let targetX = 0;
+  let targetY = 0;
+
+  const windowHalfX = window.innerWidth / 2;
+  const windowHalfY = window.innerHeight / 2;
+
+  document.addEventListener('mousemove', (event) => {
+    mouseX = (event.clientX - windowHalfX);
+    mouseY = (event.clientY - windowHalfY);
+  });
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const elapsedTime = clock.getElapsedTime();
+
+    // Rotate objects
+    waMesh.rotation.y = elapsedTime * 0.5;
+    waMesh.rotation.x = elapsedTime * 0.2;
+    waMesh.position.y = Math.sin(elapsedTime) * 0.5;
+
+    igMesh.rotation.x = elapsedTime * 0.5;
+    igMesh.rotation.y = elapsedTime * 0.3;
+    igMesh.position.y = Math.sin(elapsedTime + 2) * 0.5;
+
+    fbMesh.rotation.x = elapsedTime * 0.4;
+    fbMesh.rotation.y = elapsedTime * 0.4;
+    fbMesh.position.y = Math.sin(elapsedTime + 4) * 0.5;
+
+    particlesMesh.rotation.y = elapsedTime * 0.02;
+
+    // Parallax Camera Effect
+    targetX = mouseX * 0.002;
+    targetY = mouseY * 0.002;
+    
+    // Smoothly interpolate camera rotation based on mouse
+    camera.rotation.y += 0.05 * (-targetX - camera.rotation.y);
+    camera.rotation.x += 0.05 * (-targetY - camera.rotation.x);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // 5. GSAP SCROLL TRIGGER LOGIC
+  
+  // Create a timeline that spans the whole body scroll
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: "body",
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 1 // smooth scrubbing
+    }
+  });
+
+  // Camera moves deeply into the Z axis as user scrolls (Flying through the scene)
+  tl.to(camera.position, {
+    z: -45, // Fly past WhatsApp, IG, and FB
+    ease: "power1.inOut"
+  });
+
+  // Background Color Transitions (Optional depth effect)
+  gsap.to("body", {
+    scrollTrigger: { trigger: "#section-whatsapp", start: "top center", end: "bottom center", scrub: true },
+    backgroundColor: "#062211" 
+  });
+
+  gsap.to("body", {
+    scrollTrigger: { trigger: "#section-instagram", start: "top center", end: "bottom center", scrub: true },
+    backgroundColor: "#2a0d1e" 
+  });
+
+  gsap.to("body", {
+    scrollTrigger: { trigger: "#section-facebook", start: "top center", end: "bottom center", scrub: true },
+    backgroundColor: "#0a1328" 
+  });
+
+  // UI Reveal animations
+  gsap.utils.toArray('.scroll-content').forEach(section => {
+    gsap.fromTo(section, 
+      { opacity: 0, y: 50 },
+      { opacity: 1, y: 0, duration: 1, scrollTrigger: { trigger: section, start: "top 80%", end: "top 50%", scrub: 1 } }
+    );
+    // Fade out as it scrolls past
+    gsap.to(section, {
+      opacity: 0, y: -50, scrollTrigger: { trigger: section, start: "top 20%", end: "top 0%", scrub: 1 }
+    });
+  });
+
+  // Handle Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+</script>
+</body>
+</html>

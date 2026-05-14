@@ -1,0 +1,333 @@
+/* PREMIUM INBOX UI */
+.whatsapp-web-container {
+  display: flex;
+  height: calc(100vh - 120px);
+  background: var(--glass-bg, rgba(2, 20, 13, 0.4));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.1));
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+.ww-sidebar {
+  width: 350px;
+  background: rgba(0, 0, 0, 0.4);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.ww-sidebar-header {
+  padding: 25px 20px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.ww-sidebar-header h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.ww-search {
+  padding: 15px 20px;
+  background: transparent;
+}
+
+.ww-search input {
+  width: 100%;
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.ww-search input:focus {
+  border-color: var(--accent-blue, #10B981);
+  background: rgba(255,255,255,0.05);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+}
+
+.ww-contact-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.ww-contact {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  cursor: pointer;
+  border-radius: 16px;
+  margin-bottom: 5px;
+  border: 1px solid transparent;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ww-contact:hover {
+  background: rgba(255,255,255,0.03);
+  transform: translateX(5px);
+}
+
+.ww-contact.active {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), transparent);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-left: 3px solid var(--accent-blue, #10B981);
+}
+
+.ww-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent-blue, #10B981), #00ff88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-weight: 900;
+  font-size: 20px;
+  margin-right: 15px;
+  flex-shrink: 0;
+  box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+}
+
+.ww-contact-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ww-contact-name {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.ww-contact-time {
+  font-size: 11px;
+  color: var(--text-dim, #8696A0);
+  font-weight: 500;
+}
+
+.ww-contact-msg {
+  color: var(--text-dim, #8696A0);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ww-chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  position: relative;
+}
+
+/* Remove old doodle bg, let the 3D scene show through */
+.ww-chat-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ww-chat-header {
+  padding: 20px 30px;
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+}
+
+.ww-chat-header .ww-avatar {
+  width: 45px; height: 45px; font-size: 18px; margin: 0;
+  border-radius: 14px;
+}
+
+.ww-chat-header-info h3 {
+  margin: 0 0 5px 0; color: #fff; font-size: 18px; font-weight: 800;
+}
+
+.ww-chat-header-info p {
+  margin: 0; color: var(--accent-blue, #10B981); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+}
+
+.ww-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 1;
+}
+
+.ww-msg-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.ww-msg-wrapper.incoming {
+  justify-content: flex-start;
+}
+
+.ww-msg-wrapper.outgoing {
+  justify-content: flex-end;
+}
+
+.ww-bubble {
+  max-width: 65%;
+  padding: 15px 20px;
+  border-radius: 20px;
+  font-size: 15px;
+  position: relative;
+  color: #fff;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  line-height: 1.5;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.ww-msg-wrapper.incoming .ww-bubble {
+  background: rgba(255,255,255,0.03);
+  border-top-left-radius: 4px;
+  backdrop-filter: blur(10px);
+}
+
+.ww-msg-wrapper.outgoing .ww-bubble {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-top-right-radius: 4px;
+  backdrop-filter: blur(10px);
+}
+
+.ww-time {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  display: block;
+  text-align: right;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.ww-input-area {
+  padding: 20px 30px;
+  background: rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+}
+
+.ww-input-area input {
+  flex: 1;
+  padding: 16px 25px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50px;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.ww-input-area input:focus {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.ww-send-btn {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: var(--accent-blue, #10B981);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+}
+
+.ww-send-btn:hover {
+  transform: scale(1.1) rotate(-10deg);
+  box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+}
+
+.ww-send-btn:disabled {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.3);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Template Message Formatting */
+.template-card {
+  background: rgba(0,0,0,0.4);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 10px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.template-card-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .whatsapp-web-container {
+    height: calc(100vh - 150px);
+    border-radius: 16px;
+  }
+  
+  .ww-sidebar {
+    width: 100%;
+    border-right: none;
+  }
+  
+  .ww-sidebar.mobile-hidden {
+    display: none;
+  }
+  
+  .ww-chat-area {
+    width: 100%;
+  }
+  
+  .ww-chat-area.mobile-hidden {
+    display: none;
+  }
+  
+  .mobile-back-btn {
+    display: block !important;
+  }
+}
