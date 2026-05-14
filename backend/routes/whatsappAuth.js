@@ -25,17 +25,20 @@ const broadcastMessage = (msgData) => {
 };
 
 export const initWhatsAppClient = () => {
-    console.log('Initializing WhatsApp Client...');
+    console.log('--- Initializing WhatsApp Client ---');
 
     if (clientInstance) {
+        console.log('Destroying existing client instance...');
         clientInstance.destroy();
     }
 
     const stableId = "sagun-saree-session";
+    console.log(`Using Client ID: ${stableId}`);
+
     clientInstance = new Client({
         authStrategy: new LocalAuth({ clientId: stableId }),
         puppeteer: {
-            headless: true,
+            headless: true, // Try keeping headless: true first
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',
@@ -50,33 +53,36 @@ export const initWhatsAppClient = () => {
         }
     });
 
+    console.log('Client instance created. Registering event listeners...');
+
     clientInstance.on('qr', (qr) => {
-        console.log('QR Code Received - Please scan if not already connected');
+        console.log('✅ QR Code Received!');
         qrCodeData = qr;
         clientStatus = 'QR_READY';
         sendSSEUpdate();
     });
 
     clientInstance.on('authenticated', () => {
-        console.log('WhatsApp Authenticated');
+        console.log('✅ WhatsApp Authenticated!');
         clientStatus = 'AUTHENTICATED';
         qrCodeData = null;
         sendSSEUpdate();
     });
 
     clientInstance.on('auth_failure', msg => {
-        console.error('WhatsApp Authentication Failure', msg);
+        console.error('❌ WhatsApp Authentication Failure:', msg);
         clientStatus = 'DISCONNECTED';
         sendSSEUpdate();
     });
 
     clientInstance.on('ready', async () => {
-        console.log('WhatsApp Client is Ready!');
+        console.log('🚀 WhatsApp Client is Ready!');
         clientStatus = 'READY';
 
         // Fetch recent chats to send with the READY status
         let initialChats = [];
         try {
+            console.log('Fetching initial chats...');
             const allChats = await clientInstance.getChats();
             const activeChats = allChats.filter(c => !c.isGroup).slice(0, 10);
             initialChats = await Promise.all(activeChats.map(async chat => {
@@ -94,6 +100,7 @@ export const initWhatsAppClient = () => {
                     }))
                 };
             }));
+            console.log(`Successfully fetched ${initialChats.length} chats.`);
         } catch (err) {
             console.error('Error fetching initial chats:', err);
         }
@@ -108,10 +115,16 @@ export const initWhatsAppClient = () => {
     });
 
     clientInstance.on('disconnected', (reason) => {
-        console.log('WhatsApp Client Disconnected', reason);
+        console.log('❌ WhatsApp Client Disconnected:', reason);
         clientStatus = 'DISCONNECTED';
-        clientInstance.initialize(); // Restart on disconnect
+        qrCodeData = null;
         sendSSEUpdate();
+        // Don't auto-initialize here to prevent infinite loops if something is wrong
+        // clientInstance.initialize(); 
+    });
+
+    clientInstance.on('loading_screen', (percent, message) => {
+        console.log('Loading Screen:', percent, message);
     });
 
     clientInstance.on('message', async (msg) => {
@@ -172,7 +185,10 @@ export const initWhatsAppClient = () => {
         }
     });
 
-    clientInstance.initialize();
+    console.log('Calling clientInstance.initialize()...');
+    clientInstance.initialize().catch(err => {
+        console.error('❌ Failed to initialize WhatsApp client:', err);
+    });
 };
 
 // Start client via index.js or manual endpoints

@@ -49,50 +49,63 @@ function OnboardingWizard({ onComplete, onCancel }) {
   const [waQrCode, setWaQrCode] = useState(null);
 
   useEffect(() => {
-    // Only listen to SSE if we are on step 2 (WhatsApp) or if we need global status
-    const sse = new EventSource('http://localhost:5000/api/whatsapp/stream');
-    sse.onmessage = (e) => {
-      try {
-        const payload = JSON.parse(e.data);
-        if (payload.status) setWaStatus(payload.status);
-        if (payload.qr !== undefined) setWaQrCode(payload.qr);
-        
-        if (payload.status === 'READY' || payload.status === 'AUTHENTICATED') {
-          setData(prev => {
-             if (prev.whatsapp.connected) return prev;
-             
-             const updated = {
-               ...prev,
-               whatsapp: { ...prev.whatsapp, connected: true, token: 'real_wa_token' }
-             };
-             
-             const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
-             const userIndex = users.findIndex(u => u.user.email === prev.user.email);
-             if (userIndex !== -1) {
-               users[userIndex].whatsapp = updated.whatsapp;
-               localStorage.setItem('chatflow_users', JSON.stringify(users));
-               localStorage.setItem('chatflow_current_user', JSON.stringify(users[userIndex]));
-             }
-             
-             // Auto-advance to next step after a short delay to show success state
-             setTimeout(() => {
-               setStep(3); // Go to Instagram step
-             }, 1500);
+    let sse;
+    let reconnectTimeout;
 
-             return updated;
-          });
+    const connectSSE = () => {
+      console.log("Connecting to WhatsApp SSE...");
+      sse = new EventSource('http://localhost:5000/api/whatsapp/stream');
+
+      sse.onmessage = (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          if (payload.status) setWaStatus(payload.status);
+          if (payload.qr !== undefined) setWaQrCode(payload.qr);
+          
+          if (payload.status === 'READY' || payload.status === 'AUTHENTICATED') {
+            setData(prev => {
+               if (prev.whatsapp.connected) return prev;
+               
+               const updated = {
+                 ...prev,
+                 whatsapp: { ...prev.whatsapp, connected: true, token: 'real_wa_token' }
+               };
+               
+               const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
+               const userIndex = users.findIndex(u => u.user.email === prev.user.email);
+               if (userIndex !== -1) {
+                 users[userIndex].whatsapp = updated.whatsapp;
+                 localStorage.setItem('chatflow_users', JSON.stringify(users));
+                 localStorage.setItem('chatflow_current_user', JSON.stringify(users[userIndex]));
+               }
+               
+               // Auto-advance to next step after a short delay to show success state
+               setTimeout(() => {
+                 setStep(3); // Go to Instagram step
+               }, 1500);
+
+               return updated;
+            });
+          }
+        } catch(err) {
+          console.error("SSE Parse Error:", err);
         }
-      } catch(err) {
-        console.error("SSE Parse Error:", err);
-      }
-    };
-    
-    sse.onerror = () => {
-      console.error("SSE Connection Failed");
-      sse.close();
+      };
+
+      sse.onerror = (err) => {
+        console.error("SSE Connection Failed, retrying in 3s...", err);
+        sse.close();
+        clearTimeout(reconnectTimeout);
+        reconnectTimeout = setTimeout(connectSSE, 3000);
+      };
     };
 
-    return () => sse.close();
+    connectSSE();
+
+    return () => {
+      if (sse) sse.close();
+      clearTimeout(reconnectTimeout);
+    };
   }, [data.user.email]);
 
   const nextStep = () => setStep(s => s + 1);
