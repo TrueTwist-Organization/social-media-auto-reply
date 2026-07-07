@@ -1,6 +1,7 @@
 import express from 'express';
 import pkg from 'whatsapp-web.js';
 const { Client, LocalAuth } = pkg;
+import fs from 'fs';
 import { getAIReply } from '../controllers/aiController.js';
 import { getShopContext } from './settings.js';
 
@@ -15,7 +16,8 @@ let clientInstance = null;
 let sseClients = [];
 
 const sendSSEUpdate = () => {
-    const payload = JSON.stringify({ type: 'STATUS', status: clientStatus, qr: qrCodeData });
+    const phoneNumber = clientInstance?.info?.wid?.user || '';
+    const payload = JSON.stringify({ type: 'STATUS', status: clientStatus, qr: qrCodeData, phone: phoneNumber });
     sseClients.forEach(client => client.res.write(`data: ${payload}\n\n`));
 };
 
@@ -35,10 +37,23 @@ export const initWhatsAppClient = () => {
     const stableId = "sagun-saree-session";
     console.log(`Using Client ID: ${stableId}`);
 
+    let localChromePath = undefined;
+    if (fs.existsSync('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe')) {
+        localChromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+    } else if (fs.existsSync('C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe')) {
+        localChromePath = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe';
+    }
+    console.log(`Detected local Chrome path: ${localChromePath || 'None (Using default Chromium)'}`);
+
     clientInstance = new Client({
         authStrategy: new LocalAuth({ clientId: stableId }),
+        webVersionCache: {
+            type: 'remote',
+            remotePath: 'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/{version}.html',
+            strict: false
+        },
         puppeteer: {
-            headless: true, // Try keeping headless: true first
+            headless: true,
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',
@@ -46,10 +61,12 @@ export const initWhatsAppClient = () => {
                 '--disable-gpu',
                 '--disable-dev-shm-usage',
                 '--no-first-run',
-                '--no-zygote'
+                '--no-zygote',
+                '--disable-blink-features=AutomationControlled',
+                '--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
             ],
             protocolTimeout: 120000,
-            executablePath: process.env.CHROME_PATH || undefined
+            executablePath: localChromePath || process.env.CHROME_PATH || undefined
         }
     });
 
@@ -105,10 +122,12 @@ export const initWhatsAppClient = () => {
             console.error('Error fetching initial chats:', err);
         }
 
+        const phoneNumber = clientInstance.info?.wid?.user || '';
         const payload = JSON.stringify({
             type: 'STATUS',
             status: clientStatus,
             qr: null,
+            phone: phoneNumber,
             chats: initialChats
         });
         sseClients.forEach(client => client.res.write(`data: ${payload}\n\n`));
@@ -185,10 +204,22 @@ export const initWhatsAppClient = () => {
         }
     });
 
-    console.log('Calling clientInstance.initialize()...');
-    clientInstance.initialize().catch(err => {
-        console.error('❌ Failed to initialize WhatsApp client:', err);
-    });
+    let retryCount = 0;
+    const maxRetries = 5;
+    const startClient = () => {
+        console.log(`Calling clientInstance.initialize() [Attempt ${retryCount + 1}/${maxRetries}]...`);
+        clientInstance.initialize().catch(err => {
+            console.error('❌ Failed to initialize WhatsApp client:', err);
+            if (retryCount < maxRetries) {
+                retryCount++;
+                console.log(`Retrying in 5 seconds...`);
+                setTimeout(startClient, 5000);
+            } else {
+                console.error('❌ Max initialization retries reached. WhatsApp client stopped.');
+            }
+        });
+    };
+    startClient();
 };
 
 // Start client via index.js or manual endpoints
@@ -205,7 +236,8 @@ router.get('/stream', (req, res) => {
     sseClients.push({ id: Date.now(), res });
 
     // Send immediate status with type for consistent handling
-    res.write(`data: ${JSON.stringify({ type: 'STATUS', status: clientStatus, qr: qrCodeData })}\n\n`);
+    const phoneNumber = clientInstance?.info?.wid?.user || '';
+    res.write(`data: ${JSON.stringify({ type: 'STATUS', status: clientStatus, qr: qrCodeData, phone: phoneNumber })}\n\n`);
 
     req.on('close', () => {
         sseClients = sseClients.filter(c => c.res !== res);
@@ -288,5 +320,4 @@ router.post('/send-message', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 export default router;

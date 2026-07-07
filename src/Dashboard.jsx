@@ -136,13 +136,31 @@ const MASTER_TEMPLATES = [
 // Configuration for n8n Webhook
 const N8N_WEBHOOK_URL = "http://localhost:5678/webhook-test/whatsapp"; // Default n8n local dev URL
 
+const formatPhone = (phone) => {
+  if (!phone) return '';
+  const cleaned = phone.replace(/\D/g, '');
+  if (cleaned.length === 10) {
+    return `+91 ${cleaned.slice(0, 5)} ${cleaned.slice(5)}`;
+  }
+  if (cleaned.startsWith('91') && cleaned.length === 12) {
+    return `+91 ${cleaned.slice(2, 7)} ${cleaned.slice(7)}`;
+  }
+  return phone.startsWith('+') ? phone : `+${phone}`;
+};
+
 // --- MAIN DASHBOARD ---
 
-function Dashboard({ onLogout }) {
+function Dashboard({ onLogout, onBackToWebsite }) {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState('overview');
-  const [inboxChannel, setInboxChannel] = useState('whatsapp');
-  const [viewMode, setViewMode] = useState('library'); // 'library' | 'editor' | 'wizard'
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem('chatflow_dashboard_tab') || 'overview';
+  });
+  const [inboxChannel, setInboxChannel] = useState(() => {
+    return localStorage.getItem('chatflow_inbox_channel') || 'whatsapp';
+  });
+  const [viewMode, setViewMode] = useState(() => {
+    return localStorage.getItem('chatflow_dashboard_view_mode') || 'library';
+  });
   const [notification, setNotification] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -188,6 +206,15 @@ function Dashboard({ onLogout }) {
           if (data.status) setWaStatus(data.status);
           if (data.qr !== undefined) setWaQrCode(data.qr);
 
+          if (data.phone) {
+            setContacts(prev => prev.map(c => {
+              if (c.platform === 'whatsapp' && (c.name === '+91 98765 43210' || c.id === 1)) {
+                return { ...c, name: formatPhone(data.phone) };
+              }
+              return c;
+            }));
+          }
+
           // Fast Sync: Load chats if provided in the status update
           if (data.chats && Array.isArray(data.chats)) {
             setContacts(prev => {
@@ -199,7 +226,15 @@ function Dashboard({ onLogout }) {
 
           // Update onboarding status
           if (data.status === 'READY' || data.status === 'AUTHENTICATED') {
-            setOnboardingData(prev => prev ? { ...prev, whatsapp: { ...prev.whatsapp, connected: true } } : prev);
+            setOnboardingData(prev => {
+              if (!prev) return prev;
+              const updated = {
+                ...prev,
+                whatsapp: { ...prev.whatsapp, connected: true, phone: data.phone || prev.whatsapp.phone }
+              };
+              localStorage.setItem('chatflow_current_user', JSON.stringify(updated));
+              return updated;
+            });
 
             // Fallback fetch if chats weren't in the status message
             if (data.status === 'READY' && (!data.chats || data.chats.length === 0)) {
@@ -238,7 +273,10 @@ function Dashboard({ onLogout }) {
     const saved = localStorage.getItem('userTemplates');
     return saved ? JSON.parse(saved) : MASTER_TEMPLATES;
   });
-  const [currentTemplate, setCurrentTemplate] = useState(null);
+  const [currentTemplate, setCurrentTemplate] = useState(() => {
+    const saved = localStorage.getItem('chatflow_current_template');
+    return saved ? JSON.parse(saved) : null;
+  });
   const [selectedId, setSelectedId] = useState(null);
   const [zoom, setZoom] = useState(0.4);
   const [activeAssetTab, setActiveAssetTab] = useState('templates');
@@ -246,6 +284,27 @@ function Dashboard({ onLogout }) {
   const [wizardStep, setWizardStep] = useState(1);
   const [wizardSelection, setWizardSelection] = useState({ industry: '', goal: '', style: '' });
   const [dragState, setDragState] = useState(null);
+
+  // Sync dashboard state to localStorage
+  useEffect(() => {
+    localStorage.setItem('chatflow_dashboard_tab', activeTab);
+  }, [activeTab]);
+
+  useEffect(() => {
+    localStorage.setItem('chatflow_inbox_channel', inboxChannel);
+  }, [inboxChannel]);
+
+  useEffect(() => {
+    localStorage.setItem('chatflow_dashboard_view_mode', viewMode);
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (currentTemplate) {
+      localStorage.setItem('chatflow_current_template', JSON.stringify(currentTemplate));
+    } else {
+      localStorage.removeItem('chatflow_current_template');
+    }
+  }, [currentTemplate]);
 
   // Keyboard Delete & Drag/Resize Engine
   useEffect(() => {
@@ -1143,7 +1202,7 @@ function Dashboard({ onLogout }) {
 
       {/* CHATFLOW SIDEBAR */}
       <div className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-        <div className="sidebar-logo">
+        <div className="sidebar-logo" onClick={onBackToWebsite} style={{ cursor: 'pointer' }}>
           <Bot size={32} color="var(--accent-blue)" />
           <span>ChatFlow AI</span>
           <button className="mobile-close-btn" onClick={() => setIsSidebarOpen(false)} style={{ background: 'none', border: 'none', color: 'white', marginLeft: 'auto' }}><X size={24} /></button>
@@ -1172,7 +1231,7 @@ function Dashboard({ onLogout }) {
           alignItems: 'center', 
           justifyContent: 'space-between' 
         }}>
-          <div className="logo-compact" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold' }}>
+          <div className="logo-compact" onClick={onBackToWebsite} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
             <Bot size={24} color="var(--electric-cyan)" />
             <span>ChatFlow</span>
           </div>
@@ -1206,7 +1265,7 @@ function Dashboard({ onLogout }) {
                 <div className="bento-icon-wrapper"><Smartphone size={28} /></div>
                 <div className="bento-info">
                   <h3>WhatsApp</h3>
-                  <span>{onboardingData?.whatsapp?.connected ? `+91 ${onboardingData.whatsapp.phone || '98765 43210'}` : 'Not Connected'}</span>
+                  <span>{onboardingData?.whatsapp?.connected ? (formatPhone(onboardingData.whatsapp.phone) || '+91 98765 43210') : 'Not Connected'}</span>
                 </div>
                 <div className="bento-status">
                   <div className={`pulse-dot ${onboardingData?.whatsapp?.connected ? 'active' : ''}`}></div>
@@ -1290,7 +1349,7 @@ function Dashboard({ onLogout }) {
                       <h3 style={{ margin: 0, color: '#fff' }}>{inboxChannel === 'whatsapp' ? 'WhatsApp' : inboxChannel === 'instagram' ? 'Instagram' : 'Facebook'} Inbox</h3>
                       <span style={{ fontSize: '12px', color: 'var(--text-dim)' }}>
                         {onboardingData?.[inboxChannel]?.connected
-                          ? (inboxChannel === 'whatsapp' ? `+91 ${onboardingData.whatsapp.phone || '98765 43210'}` : inboxChannel === 'instagram' ? `@${onboardingData.instagram.username || 'fashion_lover'}` : (onboardingData.facebook.pageName || 'Retail Store Page'))
+                          ? (inboxChannel === 'whatsapp' ? (formatPhone(onboardingData.whatsapp.phone) || '+91 98765 43210') : inboxChannel === 'instagram' ? `@${onboardingData.instagram.username || 'fashion_lover'}` : (onboardingData.facebook.pageName || 'Retail Store Page'))
                           : 'Not Connected'}
                       </span>
                     </div>

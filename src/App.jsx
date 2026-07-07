@@ -146,8 +146,12 @@ const FloatingChatMockup = () => {
 const App = () => {
   const { language, toggleLanguage, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [showDashboard, setShowDashboard] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    return localStorage.getItem('chatflow_is_logged_in') === 'true';
+  });
+  const [showDashboard, setShowDashboard] = useState(() => {
+    return localStorage.getItem('chatflow_show_dashboard') === 'true';
+  });
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -158,7 +162,9 @@ const App = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
+  useEffect(() => {
+    localStorage.setItem('chatflow_show_dashboard', showDashboard ? 'true' : 'false');
+  }, [showDashboard]);
   const handleStartFree = () => {
     setIsWizardOpen(true);
   };
@@ -243,11 +249,22 @@ const App = () => {
 
 
   if (showDashboard && isLoggedIn) {
-    return <Dashboard onLogout={() => {
-      localStorage.removeItem('chatflow_current_user');
-      setIsLoggedIn(false);
-      setShowDashboard(false);
-    }} />;
+    return <Dashboard 
+      onLogout={() => {
+        localStorage.removeItem('chatflow_current_user');
+        localStorage.removeItem('chatflow_is_logged_in');
+        localStorage.removeItem('chatflow_show_dashboard');
+        localStorage.removeItem('chatflow_dashboard_tab');
+        localStorage.removeItem('chatflow_inbox_channel');
+        localStorage.removeItem('chatflow_dashboard_view_mode');
+        localStorage.removeItem('chatflow_current_template');
+        setIsLoggedIn(false);
+        setShowDashboard(false);
+      }} 
+      onBackToWebsite={() => {
+        setShowDashboard(false);
+      }}
+    />;
   }
 
   return (
@@ -256,7 +273,7 @@ const App = () => {
 
       <header className={`header ${scrolled ? 'scrolled' : ''}`}>
         <div className="container header-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="logo" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <div className="logo" onClick={() => setCurrentLegalPage(null)} style={{ display: 'flex', alignItems: 'center', gap: '15px', cursor: 'pointer' }}>
             <div className="holographic-border" style={{ padding: '10px', borderRadius: '16px', display: 'flex', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
               <Bot size={32} color="var(--electric-cyan)" />
             </div>
@@ -275,8 +292,14 @@ const App = () => {
               <button onClick={() => language !== 'en' && toggleLanguage()} style={{ background: language === 'en' ? 'linear-gradient(135deg, var(--electric-cyan), var(--neon-green))' : 'transparent', color: language === 'en' ? '#000' : '#fff', border: 'none', padding: '6px 12px', borderRadius: '10px 3px 10px 3px', fontWeight: '800', cursor: 'pointer', fontSize: '13px', transition: 'all 0.3s' }}>EN</button>
               <button onClick={() => language !== 'hi' && toggleLanguage()} style={{ background: language === 'hi' ? 'linear-gradient(135deg, var(--electric-cyan), var(--neon-green))' : 'transparent', color: language === 'hi' ? '#000' : '#fff', border: 'none', padding: '6px 12px', borderRadius: '10px 3px 10px 3px', fontWeight: '800', cursor: 'pointer', fontSize: '13px', transition: 'all 0.3s' }}>HI</button>
             </div>
-            <button onClick={() => setIsLoginModalOpen(true)} className="btn-secondary">{t('login')}</button>
-            <button onClick={handleStartFree} className="pulse-button">{t('start_free')}</button>
+            {isLoggedIn ? (
+              <button onClick={() => setShowDashboard(true)} className="pulse-button">Go to Dashboard</button>
+            ) : (
+              <>
+                <button onClick={() => setIsLoginModalOpen(true)} className="btn-secondary">{t('login')}</button>
+                <button onClick={handleStartFree} className="pulse-button">{t('start_free')}</button>
+              </>
+            )}
           </div>
 
           {/* Mobile Right Actions */}
@@ -285,6 +308,9 @@ const App = () => {
               <button onClick={() => language !== 'en' && toggleLanguage()} style={{ background: language === 'en' ? 'linear-gradient(135deg, var(--electric-cyan), var(--neon-green))' : 'transparent', color: language === 'en' ? '#000' : '#fff', border: 'none', padding: '4px 8px', borderRadius: '6px 2px 6px 2px', fontWeight: '800', cursor: 'pointer', fontSize: '11px', transition: 'all 0.3s' }}>EN</button>
               <button onClick={() => language !== 'hi' && toggleLanguage()} style={{ background: language === 'hi' ? 'linear-gradient(135deg, var(--electric-cyan), var(--neon-green))' : 'transparent', color: language === 'hi' ? '#000' : '#fff', border: 'none', padding: '4px 8px', borderRadius: '6px 2px 6px 2px', fontWeight: '800', cursor: 'pointer', fontSize: '11px', transition: 'all 0.3s' }}>HI</button>
             </div>
+            {isLoggedIn && (
+              <button onClick={() => setShowDashboard(true)} style={{ background: 'var(--electric-cyan)', color: '#020817', padding: '6px 12px', borderRadius: '8px', border: 'none', fontWeight: 'bold', fontSize: '13px', cursor: 'pointer' }}>Dashboard</button>
+            )}
             <button
               className="mobile-menu-btn"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -304,8 +330,14 @@ const App = () => {
               <a href="#pricing" onClick={() => { setIsMobileMenuOpen(false); setCurrentLegalPage(null); }}>{t('nav_pricing')}</a>
             </nav>
             <div className="mobile-header-actions" style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '10px' }}>
-              <button onClick={() => { setIsLoginModalOpen(true); setIsMobileMenuOpen(false); }} style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: 'white', padding: '12px', borderRadius: '8px', fontWeight: 600 }}>{t('login')}</button>
-              <button onClick={() => { handleStartFree(); setIsMobileMenuOpen(false); }} style={{ background: 'var(--electric-cyan)', color: '#020817', padding: '12px', borderRadius: '8px', fontWeight: 800, border: 'none' }}>{t('start_free')}</button>
+              {isLoggedIn ? (
+                <button onClick={() => { setShowDashboard(true); setIsMobileMenuOpen(false); }} style={{ background: 'var(--electric-cyan)', color: '#020817', padding: '12px', borderRadius: '8px', fontWeight: 800, border: 'none', cursor: 'pointer' }}>Go to Dashboard</button>
+              ) : (
+                <>
+                  <button onClick={() => { setIsLoginModalOpen(true); setIsMobileMenuOpen(false); }} style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: 'white', padding: '12px', borderRadius: '8px', fontWeight: 600 }}>{t('login')}</button>
+                  <button onClick={() => { handleStartFree(); setIsMobileMenuOpen(false); }} style={{ background: 'var(--electric-cyan)', color: '#020817', padding: '12px', borderRadius: '8px', fontWeight: 800, border: 'none' }}>{t('start_free')}</button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -334,7 +366,6 @@ const App = () => {
           <section id="process" className="process-section-wrap">
             <h2 className="section-title-responsive">{t('process_title')} <span className="text-gradient">{t('process_grad')}</span></h2>
             <div className="how-it-works-visual">
-
               <div className="how-it-works-container-mobile">
                 <div className="features-visual-box">
                   {/* The clean 3D Infinity Graphic */}
@@ -381,151 +412,164 @@ const App = () => {
                     <div className="conn-line-up cl1"></div>
                     <div className="overlay-stat-card">{t('process_feat_3')}</div>
                   </div>
+                </div>
+              </div>
 
-                  <style>{`
-              .how-it-works-visual {
-                width: 100%;
-                margin: 0 auto;
-                position: relative;
-                display: flex;
-                justify-content: center;
-              }
-
-              .features-visual-box {
-                background: transparent;
-                position: relative;
-                display: block;
-                width: 1000px;
-                max-width: 100%;
-                height: 400px;
-                margin: 0 auto;
-              }
-
-              .overlay-stat-card {
-                background: rgba(26, 32, 44, 0.7);
-                backdrop-filter: blur(10px);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                border-radius: 12px;
-                padding: 12px 20px;
-                color: rgba(255, 255, 255, 0.9);
-                font-weight: 500;
-                font-size: 15px;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-                white-space: nowrap;
-                letter-spacing: 0.3px;
-                position: relative;
-              }
-              .overlay-stat-card.p-large { padding: 12px 30px; }
-              .overlay-stat-card.p-icon { padding: 15px; }
-              .text-28x { font-size: 28px; font-weight: 800; color: #fff; }
-              .n3-icon { width: 24px; height: 24px; }
-              
-              .conn-line-down { position: absolute; left: 50%; transform: translateX(-50%); width: 1px; background: rgba(255,255,255,0.3); }
-              .conn-line-up { position: absolute; left: 50%; transform: translateX(-50%); width: 1px; background: rgba(255,255,255,0.3); bottom: 100%; }
-              .conn-circle { position: absolute; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(59, 130, 246, 0.4); border: 2px solid rgba(147, 197, 253, 0.6); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; backdrop-filter: blur(10px); }
-              .conn-dot { position: absolute; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
-              .conn-dot-large { position: absolute; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 15px #fff; }
-
-              .overlay-node { position: absolute; z-index: 2; animation: gentleFloat 4s infinite alternate ease-in-out; }
-              .overlay-node:nth-child(even) { animation-delay: 1.5s; animation-duration: 5s; }
-              
-              @keyframes gentleFloat {
-                0% { transform: translateY(0px); }
-                100% { transform: translateY(-8px); }
-              }
-
-              /* Desktop Positions */
-              .n1 { top: 15%; left: 15%; }
-              .n1 .cl1 { top: 100%; height: 60px; }
-              .n1 .conn-circle { top: calc(100% + 60px); }
-              .n1 .cl2 { top: calc(100% + 100px); height: 50px; }
-              .n1 .conn-dot { width: 8px; height: 8px; top: calc(100% + 150px); }
-
-              .n2 { top: 12%; left: 42%; }
-              .n2 .cl1 { top: 100%; height: 50px; }
-              .n2 .conn-dot { top: calc(100% + 50px); }
-
-              .n3 { top: 15%; right: 20%; }
-              .n3 .cl1 { top: 100%; height: 50px; }
-              .n3 .conn-dot-large { top: calc(100% + 50px); }
-
-              .n4 { bottom: 25%; left: 42%; }
-              .n4 .cl1 { height: 40px; }
-              .n4 .conn-dot { bottom: calc(100% + 40px); }
-
-              .n5 { bottom: 35%; right: 12%; }
-              .n5 .cl1 { height: 25px; }
-
-              .process-main-img {
-                width: 100%;
-                height: 100%;
-                object-fit: contain;
-                z-index: 1;
-                position: relative;
-              }
-              .process-section-wrap {
-                padding: 100px 0;
-                text-align: center;
-                position: relative;
-                overflow: hidden;
-              }
-
-              /* Mobile Responsive Tweaks for EXACT Laptop Look */
-              @media (max-width: 768px) {
-                .process-section-wrap {
-                  padding: 40px 0;
-                  height: auto;
-                  overflow: hidden;
+              <style>{`
+                .how-it-works-visual {
+                  width: 100%;
+                  margin: 0 auto;
+                  position: relative;
+                  display: flex;
+                  justify-content: center;
                 }
+
                 .how-it-works-container-mobile {
                   width: 100%;
                   display: flex;
                   justify-content: center;
                   position: relative;
-                  height: 300px;
+                  height: 400px;
+                  overflow: visible;
                 }
-                .features-visual-box {
-                  width: 1000px !important;
-                  height: 400px !important;
-                  position: absolute;
-                  left: 50%;
-                  transform: translateX(-50%) scale(0.7);
-                  transform-origin: top center;
-                  margin: 0;
-                }
-                .overlay-stat-card {
-                  padding: 12px 20px;
-                  font-size: 15px;
-                  border-radius: 12px;
-                  background: rgba(26, 32, 44, 0.7);
-                }
-              }
-              
-              /* Granular scaling for various mobile sizes */
-              @media (max-width: 600px) {
-                .how-it-works-container-mobile { height: 220px; }
-                .features-visual-box { transform: translateX(-50%) scale(0.55); }
-              }
-              @media (max-width: 480px) {
-                .how-it-works-container-mobile { height: 180px; }
-                .features-visual-box { transform: translateX(-50%) scale(0.45); }
-              }
-              @media (max-width: 420px) {
-                .how-it-works-container-mobile { height: 155px; }
-                .features-visual-box { transform: translateX(-50%) scale(0.38); }
-              }
-              @media (max-width: 380px) {
-                .how-it-works-container-mobile { height: 140px; }
-                .features-visual-box { transform: translateX(-50%) scale(0.34); }
-              }
-              @media (max-width: 340px) {
-                .how-it-works-container-mobile { height: 125px; }
-                .features-visual-box { transform: translateX(-50%) scale(0.30); }
-              }
 
-            `}</style>
-                </div>
-              </div>
+                .features-visual-box {
+                  background: transparent;
+                  position: relative;
+                  display: block;
+                  width: 1000px;
+                  max-width: none !important;
+                  height: 400px;
+                  margin: 0 auto;
+                  transform-origin: top center;
+                }
+
+                .overlay-stat-card {
+                  background: rgba(26, 32, 44, 0.7);
+                  backdrop-filter: blur(10px);
+                  border: 1px solid rgba(255, 255, 255, 0.1);
+                  border-radius: 12px;
+                  padding: 12px 20px;
+                  color: rgba(255, 255, 255, 0.9);
+                  font-weight: 500;
+                  font-size: 15px;
+                  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                  white-space: nowrap;
+                  letter-spacing: 0.3px;
+                  position: relative;
+                }
+                .overlay-stat-card.p-large { padding: 12px 30px; }
+                .overlay-stat-card.p-icon { padding: 15px; }
+                .text-28x { font-size: 28px; font-weight: 800; color: #fff; }
+                .n3-icon { width: 24px; height: 24px; }
+                
+                .conn-line-down { position: absolute; left: 50%; transform: translateX(-50%); width: 1px; background: rgba(255,255,255,0.3); }
+                .conn-line-up { position: absolute; left: 50%; transform: translateX(-50%); width: 1px; background: rgba(255,255,255,0.3); bottom: 100%; }
+                .conn-circle { position: absolute; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(59, 130, 246, 0.4); border: 2px solid rgba(147, 197, 253, 0.6); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; backdrop-filter: blur(10px); }
+                .conn-dot { position: absolute; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
+                .conn-dot-large { position: absolute; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 15px #fff; }
+
+                .overlay-node { position: absolute; z-index: 2; animation: gentleFloat 4s infinite alternate ease-in-out; }
+                .overlay-node:nth-child(even) { animation-delay: 1.5s; animation-duration: 5s; }
+                
+                @keyframes gentleFloat {
+                  0% { transform: translateY(0px); }
+                  100% { transform: translateY(-8px); }
+                }
+
+                /* Desktop Positions */
+                .n1 { top: 15%; left: 15%; }
+                .n1 .cl1 { top: 100%; height: 60px; }
+                .n1 .conn-circle { top: calc(100% + 60px); }
+                .n1 .cl2 { top: calc(100% + 100px); height: 50px; }
+                .n1 .conn-dot { width: 8px; height: 8px; top: calc(100% + 150px); }
+
+                .n2 { top: 12%; left: 42%; }
+                .n2 .cl1 { top: 100%; height: 50px; }
+                .n2 .conn-dot { top: calc(100% + 50px); }
+
+                .n3 { top: 15%; right: 20%; }
+                .n3 .cl1 { top: 100%; height: 50px; }
+                .n3 .conn-dot-large { top: calc(100% + 50px); }
+
+                .n4 { bottom: 25%; left: 42%; }
+                .n4 .cl1 { height: 40px; }
+                .n4 .conn-dot { bottom: calc(100% + 40px); }
+
+                .n5 { bottom: 35%; right: 12%; }
+                .n5 .cl1 { height: 25px; }
+
+                .process-main-img {
+                  width: 100%;
+                  height: 100%;
+                  object-fit: contain;
+                  z-index: 1;
+                  position: relative;
+                }
+                .process-section-wrap {
+                  padding: 100px 0;
+                  text-align: center;
+                  position: relative;
+                  overflow: hidden;
+                }
+
+                /* Responsiveness via precise scale math */
+                @media (max-width: 1200px) {
+                  .how-it-works-container-mobile { height: 350px; }
+                  .features-visual-box { transform: scale(0.85); }
+                }
+                @media (max-width: 992px) {
+                  .how-it-works-container-mobile { height: 300px; }
+                  .features-visual-box { transform: scale(0.7); }
+                }
+                @media (max-width: 768px) {
+                  .process-section-wrap {
+                    padding: 40px 0;
+                  }
+                  .how-it-works-container-mobile {
+                    width: 100%;
+                    display: flex;
+                    justify-content: center;
+                    position: relative;
+                    overflow: hidden;
+                  }
+                  .features-visual-box {
+                    width: 1000px !important;
+                    max-width: none !important;
+                    height: 400px !important;
+                    position: absolute;
+                    left: 50%;
+                    transform: translateX(-50%) scale(0.72);
+                    transform-origin: top center;
+                    margin: 0;
+                  }
+                }
+
+                @media (max-width: 680px) {
+                  .features-visual-box { transform: translateX(-50%) scale(0.68); }
+                  .how-it-works-container-mobile { height: 275px; }
+                }
+                @media (max-width: 600px) {
+                  .features-visual-box { transform: translateX(-50%) scale(0.62); }
+                  .how-it-works-container-mobile { height: 250px; }
+                }
+                @media (max-width: 520px) {
+                  .features-visual-box { transform: translateX(-50%) scale(0.55); }
+                  .how-it-works-container-mobile { height: 225px; }
+                }
+                @media (max-width: 440px) {
+                  .features-visual-box { transform: translateX(-50%) scale(0.48); }
+                  .how-it-works-container-mobile { height: 195px; }
+                }
+                @media (max-width: 380px) {
+                  .features-visual-box { transform: translateX(-50%) scale(0.44); }
+                  .how-it-works-container-mobile { height: 180px; }
+                }
+                @media (max-width: 340px) {
+                  .features-visual-box { transform: translateX(-50%) scale(0.38); }
+                  .how-it-works-container-mobile { height: 155px; }
+                }
+              `}</style>
             </div>
           </section>
 

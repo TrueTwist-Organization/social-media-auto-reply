@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Bot, CheckCircle2, ChevronRight, MessageSquare, Shield, Zap, User, 
-  Briefcase, Mail, Lock, ArrowLeft, Smartphone, Globe, Sparkles, 
+import {
+  Bot, CheckCircle2, ChevronRight, MessageSquare, Shield, Zap, User,
+  Briefcase, Mail, Lock, ArrowLeft, Smartphone, Globe, Sparkles,
   Check, AlertCircle, Clock, Megaphone, Trash2, Edit2, Play,
   Camera, Layout
 } from 'lucide-react';
@@ -28,7 +28,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
   const [authMode, setAuthMode] = useState('signup'); // 'signup' or 'login'
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  
+
   const [data, setData] = useState({
     user: { fullName: '', businessName: '', email: '', password: '', industry: 'Retail' },
     whatsapp: { connected: false, phone: '', token: '' },
@@ -61,33 +61,33 @@ function OnboardingWizard({ onComplete, onCancel }) {
           const payload = JSON.parse(e.data);
           if (payload.status) setWaStatus(payload.status);
           if (payload.qr !== undefined) setWaQrCode(payload.qr);
-          
+
           if (payload.status === 'READY' || payload.status === 'AUTHENTICATED') {
             setData(prev => {
-               if (prev.whatsapp.connected) return prev;
-               
-               const updated = {
-                 ...prev,
-                 whatsapp: { ...prev.whatsapp, connected: true, token: 'real_wa_token' }
-               };
-               
-               const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
-               const userIndex = users.findIndex(u => u.user.email === prev.user.email);
-               if (userIndex !== -1) {
-                 users[userIndex].whatsapp = updated.whatsapp;
-                 localStorage.setItem('chatflow_users', JSON.stringify(users));
-                 localStorage.setItem('chatflow_current_user', JSON.stringify(users[userIndex]));
-               }
-               
-               // Auto-advance to next step after a short delay to show success state
-               setTimeout(() => {
-                 setStep(3); // Go to Instagram step
-               }, 1500);
+              if (prev.whatsapp.connected) return prev;
 
-               return updated;
+              const updated = {
+                ...prev,
+                whatsapp: { ...prev.whatsapp, connected: true, phone: payload.phone || prev.whatsapp.phone, token: 'real_wa_token' }
+              };
+
+              const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
+              const userIndex = users.findIndex(u => u.user.email === prev.user.email);
+              if (userIndex !== -1) {
+                users[userIndex].whatsapp = updated.whatsapp;
+                localStorage.setItem('chatflow_users', JSON.stringify(users));
+                localStorage.setItem('chatflow_current_user', JSON.stringify(users[userIndex]));
+              }
+
+              // Auto-advance to next step after a short delay to show success state
+              setTimeout(() => {
+                setStep(3); // Go to Instagram step
+              }, 100);
+
+              return updated;
             });
           }
-        } catch(err) {
+        } catch (err) {
           console.error("SSE Parse Error:", err);
         }
       };
@@ -122,7 +122,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
       }
       const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
       const user = users.find(u => u.user.email === data.user.email && u.user.password === data.user.password);
-      
+
       if (user) {
         setLoading(true);
         setTimeout(() => {
@@ -140,10 +140,10 @@ function OnboardingWizard({ onComplete, onCancel }) {
       setErrorMsg("Please fill in all required fields.");
       return;
     }
-    
+
     const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
     const existingUser = users.find(u => u.user.email === data.user.email);
-    
+
     if (existingUser) {
       setErrorMsg("⚠️ This email is already registered. Please login.");
       return;
@@ -181,44 +181,44 @@ function OnboardingWizard({ onComplete, onCancel }) {
     setTimeout(() => {
       setData(prev => ({
         ...prev,
-        [platform]: { 
-          ...prev[platform], 
-          connected: true, 
+        [platform]: {
+          ...prev[platform],
+          connected: true,
           token: 'eaaz_mock_token_' + Math.random().toString(36).substring(7)
         }
       }));
       setLoading(false);
-      
+
       // Update the saved user in localStorage after connecting a platform
       const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
       const userIndex = users.findIndex(u => u.user.email === data.user.email);
       if (userIndex !== -1) {
-        users[userIndex][platform] = { 
-          ...users[userIndex][platform], 
-          ...data[platform], 
+        users[userIndex][platform] = {
+          ...users[userIndex][platform],
+          ...data[platform],
           connected: true,
           token: 'eaaz_mock_token_' + Math.random().toString(36).substring(7)
         };
         localStorage.setItem('chatflow_users', JSON.stringify(users));
         localStorage.setItem('chatflow_current_user', JSON.stringify(users[userIndex]));
       }
-      
+
     }, 2000);
   };
 
   // STEP 1: SIGNUP OR LOGIN
   const renderStep1 = () => (
     <div className="wizard-step-body animate-in signup-form">
-      <div className="auth-tabs" style={{display: 'flex', borderBottom: '1px solid var(--wizard-border)', marginBottom: '30px', width: '100%'}}>
-        <div 
+      <div className="auth-tabs" style={{ display: 'flex', borderBottom: '1px solid var(--wizard-border)', marginBottom: '30px', width: '100%' }}>
+        <div
           onClick={() => { setAuthMode('signup'); setErrorMsg(''); }}
-          style={{flex: 1, padding: '15px', cursor: 'pointer', borderBottom: authMode === 'signup' ? '2px solid var(--accent-blue)' : 'none', color: authMode === 'signup' ? 'white' : 'var(--text-dim)', fontWeight: authMode === 'signup' ? 700 : 400}}
+          style={{ flex: 1, padding: '15px', cursor: 'pointer', borderBottom: authMode === 'signup' ? '2px solid var(--accent-blue)' : 'none', color: authMode === 'signup' ? 'white' : 'var(--text-dim)', fontWeight: authMode === 'signup' ? 700 : 400 }}
         >
           Sign Up
         </div>
-        <div 
+        <div
           onClick={() => { setAuthMode('login'); setErrorMsg(''); }}
-          style={{flex: 1, padding: '15px', cursor: 'pointer', borderBottom: authMode === 'login' ? '2px solid var(--accent-blue)' : 'none', color: authMode === 'login' ? 'white' : 'var(--text-dim)', fontWeight: authMode === 'login' ? 700 : 400}}
+          style={{ flex: 1, padding: '15px', cursor: 'pointer', borderBottom: authMode === 'login' ? '2px solid var(--accent-blue)' : 'none', color: authMode === 'login' ? 'white' : 'var(--text-dim)', fontWeight: authMode === 'login' ? 700 : 400 }}
         >
           Login
         </div>
@@ -227,33 +227,49 @@ function OnboardingWizard({ onComplete, onCancel }) {
       <h1>{authMode === 'signup' ? 'Create Your Account' : 'Welcome Back'}</h1>
       <p>{authMode === 'signup' ? 'Start your ChatFlow AI journey. Register to connect channels.' : 'Login to your ChatFlow AI account.'}</p>
 
-      {errorMsg && <div className="error-alert"><AlertCircle size={14}/> {errorMsg}</div>}
+      {errorMsg && <div className="error-alert"><AlertCircle size={14} /> {errorMsg}</div>}
 
       <div className="form-grid">
         {authMode === 'signup' && (
           <>
             <div className="input-group-pro">
-              <label><User size={14}/> Full Name</label>
-              <input placeholder="E.g. Rajesh Kumar" value={data.user.fullName} onChange={e => setData({...data, user: {...data.user, fullName: e.target.value}})} />
+              <label><User size={14} /> Full Name</label>
+              <input placeholder="E.g. Rajesh Kumar" value={data.user.fullName} onChange={e => setData({ ...data, user: { ...data.user, fullName: e.target.value } })} />
             </div>
             <div className="input-group-pro">
-              <label><Briefcase size={14}/> Business Name</label>
-              <input placeholder="Kumar Electronics" value={data.user.businessName} onChange={e => setData({...data, user: {...data.user, businessName: e.target.value}})} />
+              <label><Briefcase size={14} /> Business Name</label>
+              <input placeholder="Kumar Electronics" value={data.user.businessName} onChange={e => setData({ ...data, user: { ...data.user, businessName: e.target.value } })} />
             </div>
           </>
         )}
         <div className={`input-group-pro ${authMode === 'login' ? 'full' : 'full'}`}>
-          <label><Mail size={14}/> Email Address</label>
-          <input type="email" placeholder="rajesh@business.com" value={data.user.email} onChange={e => setData({...data, user: {...data.user, email: e.target.value}})} />
+          <label><Mail size={14} /> Email Address</label>
+          <input
+            type="email"
+            id="signup-email"
+            name="signup_email_field"
+            autoComplete="off"
+            placeholder="example@email.com"
+            value={data.user.email}
+            onChange={e => setData({ ...data, user: { ...data.user, email: e.target.value } })}
+          />
         </div>
         <div className={`input-group-pro ${authMode === 'login' ? 'full' : ''}`}>
-          <label><Lock size={14}/> Password</label>
-          <input type="password" placeholder="••••••••" value={data.user.password} onChange={e => setData({...data, user: {...data.user, password: e.target.value}})} />
+          <label><Lock size={14} /> Password</label>
+          <input
+            type="password"
+            id="signup-password"
+            name="signup_password_field"
+            autoComplete="new-password"
+            placeholder="••••••••"
+            value={data.user.password}
+            onChange={e => setData({ ...data, user: { ...data.user, password: e.target.value } })}
+          />
         </div>
         {authMode === 'signup' && (
           <div className="input-group-pro">
-            <label><Globe size={14}/> Industry</label>
-            <select value={data.user.industry} onChange={e => setData({...data, user: {...data.user, industry: e.target.value}})}>
+            <label><Globe size={14} /> Industry</label>
+            <select value={data.user.industry} onChange={e => setData({ ...data, user: { ...data.user, industry: e.target.value } })}>
               <option>Retail</option>
               <option>Real Estate</option>
               <option>Education</option>
@@ -263,7 +279,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
         )}
       </div>
 
-      <button className="btn-wizard-primary" onClick={handleSignup} style={{marginTop: '20px'}}>
+      <button className="btn-wizard-primary" onClick={handleSignup} style={{ marginTop: '20px' }}>
         {loading ? (authMode === 'signup' ? "Creating Account..." : "Logging in...") : (authMode === 'signup' ? "Create ChatFlow Account" : "Login to Dashboard")}
       </button>
     </div>
@@ -275,70 +291,70 @@ function OnboardingWizard({ onComplete, onCancel }) {
       <div className="platform-icon whatsapp"><Smartphone size={48} /></div>
       <h1>Connect Your WhatsApp Business</h1>
       <p>Verify your number to enable instant auto-replies for your customers.</p>
-      
-      {errorMsg && <div className="error-alert"><AlertCircle size={14}/> {errorMsg}</div>}
+
+      {errorMsg && <div className="error-alert"><AlertCircle size={14} /> {errorMsg}</div>}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '30px', marginTop: '30px', justifyContent: 'center', alignItems: 'flex-start' }}>
-        
+
         {/* Left Side: Number Input */}
         <div style={{ flex: '1 1 350px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="input-group-pro" style={{ margin: 0, width: '100%' }}>
             <label><Smartphone size={14} style={{ marginRight: '5px' }} /> WhatsApp Business Number</label>
             <div className="input-with-prefix">
               <span style={{ color: 'var(--accent-blue)', fontWeight: 'bold' }}>+91</span>
-              <input 
-                type="tel" 
-                placeholder="98765 43210" 
+              <input
+                type="tel"
+                placeholder="98765 43210"
                 value={data.whatsapp.phone}
-                onChange={e => setData({...data, whatsapp: {...data.whatsapp, phone: e.target.value}})}
+                onChange={e => setData({ ...data, whatsapp: { ...data.whatsapp, phone: e.target.value } })}
               />
             </div>
           </div>
 
-          <div style={{ 
-            background: 'rgba(255,255,255,0.02)', 
-            padding: '20px', 
-            borderRadius: '16px', 
+          <div style={{
+            background: 'rgba(255,255,255,0.02)',
+            padding: '20px',
+            borderRadius: '16px',
             border: '1px solid rgba(255,255,255,0.08)',
             boxShadow: 'inset 0 0 20px rgba(0,0,0,0.2)'
           }}>
-             <h4 style={{ margin: '0 0 15px 0', color: '#fff', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-               <Zap size={16} color="var(--accent-blue)" /> Quick Connect Guide
-             </h4>
-             <ul style={{ 
-               textAlign: 'left', 
-               lineHeight: '1.8', 
-               color: 'var(--text-dim)', 
-               fontSize: '13.5px', 
-               margin: 0, 
-               paddingLeft: '0',
-               listStyle: 'none'
-             }}>
-                <li style={{ marginBottom: '10px', display: 'flex', gap: '10px' }}>
-                  <span style={{ background: 'var(--accent-blue)', color: 'white', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', flexShrink: 0 }}>1</span>
-                  <span>Enter your business number</span>
-                </li>
-                <li style={{ marginBottom: '10px', display: 'flex', gap: '10px' }}>
-                  <span style={{ background: 'var(--accent-blue)', color: 'white', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', flexShrink: 0 }}>2</span>
-                  <span>Open WhatsApp &gt; Settings &gt; Linked Devices</span>
-                </li>
-                <li style={{ display: 'flex', gap: '10px' }}>
-                  <span style={{ background: 'var(--accent-blue)', color: 'white', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', flexShrink: 0 }}>3</span>
-                  <span>Point your phone camera at the QR code</span>
-                </li>
-             </ul>
+            <h4 style={{ margin: '0 0 15px 0', color: '#fff', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Zap size={16} color="var(--accent-blue)" /> Quick Connect Guide
+            </h4>
+            <ul style={{
+              textAlign: 'left',
+              lineHeight: '1.8',
+              color: 'var(--text-dim)',
+              fontSize: '13.5px',
+              margin: 0,
+              paddingLeft: '0',
+              listStyle: 'none'
+            }}>
+              <li style={{ marginBottom: '10px', display: 'flex', gap: '10px' }}>
+                <span style={{ background: 'var(--accent-blue)', color: 'white', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', flexShrink: 0 }}>1</span>
+                <span>Enter your business number</span>
+              </li>
+              <li style={{ marginBottom: '10px', display: 'flex', gap: '10px' }}>
+                <span style={{ background: 'var(--accent-blue)', color: 'white', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', flexShrink: 0 }}>2</span>
+                <span>Open WhatsApp &gt; Settings &gt; Linked Devices</span>
+              </li>
+              <li style={{ display: 'flex', gap: '10px' }}>
+                <span style={{ background: 'var(--accent-blue)', color: 'white', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', flexShrink: 0 }}>3</span>
+                <span>Point your phone camera at the QR code</span>
+              </li>
+            </ul>
           </div>
         </div>
 
         {/* Right Side: QR Scanner Container */}
         <div style={{ flex: '0 0 300px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ 
-            background: 'white', 
-            padding: '25px', 
-            borderRadius: '24px', 
-            boxShadow: '0 20px 50px rgba(0,0,0,0.3)', 
-            display: 'flex', 
-            flexDirection: 'column', 
+          <div style={{
+            background: 'white',
+            padding: '25px',
+            borderRadius: '24px',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.3)',
+            display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             position: 'relative',
             width: '100%',
@@ -356,16 +372,21 @@ function OnboardingWizard({ onComplete, onCancel }) {
             ) : (
               <>
                 {waStatus === 'QR_READY' && waQrCode ? (
-                  <div style={{ padding: '10px', background: '#f8f9fa', borderRadius: '12px' }}>
-                    <QRCodeSVG value={waQrCode} size={220} level="H" />
+                   <div style={{ padding: '20px', background: '#ffffff', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+                    <QRCodeSVG 
+                      value={waQrCode} 
+                      size={220} 
+                      level="M" 
+                      includeMargin={true}
+                    />
                   </div>
                 ) : (
                   <div style={{ textAlign: 'center' }}>
-                    <div className="loader-pro" style={{ 
-                      width: '50px', 
-                      height: '50px', 
-                      border: '3px solid #f3f3f3', 
-                      borderTop: '3px solid #25D366', 
+                    <div className="loader-pro" style={{
+                      width: '50px',
+                      height: '50px',
+                      border: '3px solid #f3f3f3',
+                      borderTop: '3px solid #25D366',
                       borderRadius: '50%',
                       animation: 'spin 1s linear infinite',
                       margin: '0 auto 20px'
@@ -378,11 +399,11 @@ function OnboardingWizard({ onComplete, onCancel }) {
               </>
             )}
           </div>
-          
-          <div style={{ 
-            marginTop: '20px', 
-            padding: '8px 16px', 
-            borderRadius: '20px', 
+
+          <div style={{
+            marginTop: '20px',
+            padding: '8px 16px',
+            borderRadius: '20px',
             background: data.whatsapp.connected ? 'rgba(37, 211, 102, 0.1)' : 'rgba(255,255,255,0.05)',
             border: `1px solid ${data.whatsapp.connected ? '#25D366' : 'rgba(255,255,255,0.1)'}`,
             color: data.whatsapp.connected ? '#25D366' : 'var(--text-dim)',
@@ -397,13 +418,13 @@ function OnboardingWizard({ onComplete, onCancel }) {
           </div>
 
           {(data.whatsapp.connected || waStatus === 'READY' || waStatus === 'AUTHENTICATED') && (
-            <button 
+            <button
               onClick={() => {
                 fetch('http://localhost:5000/api/whatsapp/restart', { method: 'POST' })
                   .then(() => {
                     setWaStatus('DISCONNECTED');
                     setWaQrCode(null);
-                    setData(prev => ({...prev, whatsapp: {...prev.whatsapp, connected: false}}));
+                    setData(prev => ({ ...prev, whatsapp: { ...prev.whatsapp, connected: false } }));
                   });
               }}
               style={{ background: 'transparent', border: 'none', color: 'var(--text-dim)', fontSize: '11px', marginTop: '10px', textDecoration: 'underline', cursor: 'pointer' }}
@@ -413,25 +434,25 @@ function OnboardingWizard({ onComplete, onCancel }) {
           )}
         </div>
       </div>
-      
+
       {!data.whatsapp.connected && (
-         <div style={{ marginTop: '40px', textAlign: 'center' }}>
-            <div className="waiting-pill" style={{ 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              gap: '10px', 
-              padding: '12px 25px', 
-              background: 'rgba(37, 211, 102, 0.05)', 
-              borderRadius: '30px', 
-              border: '1px solid rgba(37, 211, 102, 0.2)',
-              color: '#25D366',
-              fontSize: '14px',
-              fontWeight: '500'
-            }}>
-              <Clock size={16} />
-              <span>Waiting for QR Scan...</span>
-            </div>
-         </div>
+        <div style={{ marginTop: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+          <div className="waiting-pill" style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '12px 25px',
+            background: 'rgba(37, 211, 102, 0.05)',
+            borderRadius: '30px',
+            border: '1px solid rgba(37, 211, 102, 0.2)',
+            color: '#25D366',
+            fontSize: '14px',
+            fontWeight: '500'
+          }}>
+            <Clock size={16} />
+            <span>Waiting for QR Scan...</span>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -443,7 +464,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
       <h1>Connect Instagram Business</h1>
       <p>Automate your DMs and never miss a lead from your followers.</p>
 
-      {errorMsg && <div className="error-alert"><AlertCircle size={14}/> {errorMsg}</div>}
+      {errorMsg && <div className="error-alert"><AlertCircle size={14} /> {errorMsg}</div>}
 
       {data.instagram.connected ? (
         <div className="connected-card" style={{ margin: '0 auto' }}>
@@ -458,29 +479,29 @@ function OnboardingWizard({ onComplete, onCancel }) {
         <div className="meta-login-box">
           <div className="input-group-pro" style={{ margin: '0 auto 15px' }}>
             <label>Instagram Username</label>
-            <input 
-              className="meta-input" 
-              placeholder="@username" 
+            <input
+              className="meta-input"
+              placeholder="@username"
               value={data.instagram.username}
-              onChange={e => setData({...data, instagram: {...data.instagram, username: e.target.value}})} 
+              onChange={e => setData({ ...data, instagram: { ...data.instagram, username: e.target.value } })}
             />
           </div>
           <div className="input-group-pro" style={{ margin: '0 auto 25px' }}>
             <label>Password</label>
-            <input 
+            <input
               type="password"
-              className="meta-input" 
-              placeholder="••••••••" 
+              className="meta-input"
+              placeholder="••••••••"
               value={data.instagram.password}
-              onChange={e => setData({...data, instagram: {...data.instagram, password: e.target.value}})} 
+              onChange={e => setData({ ...data, instagram: { ...data.instagram, password: e.target.value } })}
             />
           </div>
           <button className="btn-meta-connect" onClick={() => simulateMetaOAuth('instagram')}>
-            {loading ? <div className="loader-sm" /> : <><Instagram size={20}/> Secure Login with Instagram</>}
+            {loading ? <div className="loader-sm" /> : <><Instagram size={20} /> Secure Login with Instagram</>}
           </button>
         </div>
       )}
-      
+
       <div className="security-note" style={{ justifyContent: 'center' }}>
         <Shield size={14} /> <span>Official Meta OAuth. Encrypted & Secure.</span>
       </div>
@@ -494,7 +515,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
       <h1>Connect Facebook Page</h1>
       <p>Link your business page to manage Messenger automation.</p>
 
-      {errorMsg && <div className="error-alert"><AlertCircle size={14}/> {errorMsg}</div>}
+      {errorMsg && <div className="error-alert"><AlertCircle size={14} /> {errorMsg}</div>}
 
       {data.facebook.connected ? (
         <div className="connected-card" style={{ margin: '0 auto' }}>
@@ -509,29 +530,29 @@ function OnboardingWizard({ onComplete, onCancel }) {
         <div className="meta-login-box">
           <div className="input-group-pro" style={{ margin: '0 auto 15px' }}>
             <label>Facebook Email or Phone</label>
-            <input 
-              className="meta-input" 
-              placeholder="Email / Phone" 
+            <input
+              className="meta-input"
+              placeholder="Email / Phone"
               value={data.facebook.pageName}
-              onChange={e => setData({...data, facebook: {...data.facebook, pageName: e.target.value}})} 
+              onChange={e => setData({ ...data, facebook: { ...data.facebook, pageName: e.target.value } })}
             />
           </div>
           <div className="input-group-pro" style={{ margin: '0 auto 25px' }}>
             <label>Password</label>
-            <input 
+            <input
               type="password"
-              className="meta-input" 
-              placeholder="••••••••" 
+              className="meta-input"
+              placeholder="••••••••"
               value={data.facebook.password}
-              onChange={e => setData({...data, facebook: {...data.facebook, password: e.target.value}})} 
+              onChange={e => setData({ ...data, facebook: { ...data.facebook, password: e.target.value } })}
             />
           </div>
           <button className="btn-meta-connect fb" onClick={() => simulateMetaOAuth('facebook')}>
-            {loading ? <div className="loader-sm" /> : <><Facebook size={20}/> Secure Login with Facebook</>}
+            {loading ? <div className="loader-sm" /> : <><Facebook size={20} /> Secure Login with Facebook</>}
           </button>
         </div>
       )}
-      
+
       <div className="security-note" style={{ justifyContent: 'center' }}>
         <Shield size={14} /> <span>Official Meta OAuth. Encrypted & Secure.</span>
       </div>
@@ -551,11 +572,11 @@ function OnboardingWizard({ onComplete, onCancel }) {
               <span>{key.charAt(0).toUpperCase() + key.slice(1)} Reply</span>
               <Sparkles size={14} color="var(--accent-blue)" />
             </div>
-            <textarea 
-              value={data.replies[key]} 
+            <textarea
+              value={data.replies[key]}
               onChange={e => {
-                const newReplies = {...data.replies, [key]: e.target.value};
-                setData({...data, replies: newReplies});
+                const newReplies = { ...data.replies, [key]: e.target.value };
+                setData({ ...data, replies: newReplies });
                 // Sync to storage
                 const users = JSON.parse(localStorage.getItem('chatflow_users') || '[]');
                 const userIndex = users.findIndex(u => u.user.email === data.user.email);
@@ -596,21 +617,21 @@ function OnboardingWizard({ onComplete, onCancel }) {
             <h3>WhatsApp Auto Reply</h3>
             <p>Active on +91 {data.whatsapp.phone}</p>
           </div>
-          <input type="checkbox" checked={data.automation.whatsapp} onChange={e => setData({...data, automation: {...data.automation, whatsapp: e.target.checked}})} />
+          <input type="checkbox" checked={data.automation.whatsapp} onChange={e => setData({ ...data, automation: { ...data.automation, whatsapp: e.target.checked } })} />
         </div>
         <div className="toggle-item">
           <div className="toggle-info">
             <h3>Instagram Auto Reply</h3>
             <p>Active for @{data.instagram.username}</p>
           </div>
-          <input type="checkbox" checked={data.automation.instagram} onChange={e => setData({...data, automation: {...data.automation, instagram: e.target.checked}})} />
+          <input type="checkbox" checked={data.automation.instagram} onChange={e => setData({ ...data, automation: { ...data.automation, instagram: e.target.checked } })} />
         </div>
         <div className="toggle-item">
           <div className="toggle-info">
             <h3>Facebook Auto Reply</h3>
             <p>Active for {data.facebook.pageName}</p>
           </div>
-          <input type="checkbox" checked={data.automation.facebook} onChange={e => setData({...data, automation: {...data.automation, facebook: e.target.checked}})} />
+          <input type="checkbox" checked={data.automation.facebook} onChange={e => setData({ ...data, automation: { ...data.automation, facebook: e.target.checked } })} />
         </div>
       </div>
 
@@ -655,7 +676,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
             const s = i + 1;
             return (
               <div key={s} className={`progress-segment ${step >= s ? 'active' : ''}`}>
-                <div className="seg-dot">{step > s ? <Check size={10}/> : s}</div>
+                <div className="seg-dot">{step > s ? <Check size={10} /> : s}</div>
                 <div className="seg-label">{label}</div>
               </div>
             )
@@ -673,13 +694,13 @@ function OnboardingWizard({ onComplete, onCancel }) {
 
         <div className="wizard-footer">
           {step > 1 && step < 6 && (
-            <button className="btn-prev" onClick={prevStep}><ArrowLeft size={18}/> Back</button>
+            <button className="btn-prev" onClick={prevStep}><ArrowLeft size={18} /> Back</button>
           )}
           {step > 1 && step < 5 && canProceed() && (
-            <button className="btn-next-step" onClick={nextStep}>Next Step <ChevronRight size={18}/></button>
+            <button className="btn-next-step" onClick={nextStep}>Next Step <ChevronRight size={18} /></button>
           )}
           {step === 5 && (
-             <button className="btn-next-step" onClick={nextStep}>Finalize <ChevronRight size={18}/></button>
+            <button className="btn-next-step" onClick={nextStep}>Finalize <ChevronRight size={18} /></button>
           )}
         </div>
       </div>
