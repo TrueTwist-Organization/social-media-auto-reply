@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 
 import { QRCodeSVG } from 'qrcode.react';
+import { API_BASE } from './config';
 import './OnboardingWizard.css';
 
 const Instagram = ({ size = 24, ...props }) => (
@@ -54,7 +55,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
 
     const connectSSE = () => {
       console.log("Connecting to WhatsApp SSE...");
-      sse = new EventSource('http://localhost:5000/api/whatsapp/stream');
+      sse = new EventSource(`${API_BASE}/api/whatsapp/stream`);
 
       sse.onmessage = (e) => {
         try {
@@ -420,7 +421,7 @@ function OnboardingWizard({ onComplete, onCancel }) {
           {(data.whatsapp.connected || waStatus === 'READY' || waStatus === 'AUTHENTICATED') && (
             <button
               onClick={() => {
-                fetch('http://localhost:5000/api/whatsapp/restart', { method: 'POST' })
+                fetch(`${API_BASE}/api/whatsapp/restart`, { method: 'POST' })
                   .then(() => {
                     setWaStatus('DISCONNECTED');
                     setWaQrCode(null);

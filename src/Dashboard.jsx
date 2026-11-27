@@ -14,6 +14,7 @@ import {
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { useLanguage } from './LanguageContext';
 import { QRCodeSVG } from 'qrcode.react';
+import { API_BASE } from './config';
 import './Dashboard.css';
 import './WhatsAppWeb.css';
 
@@ -171,7 +172,7 @@ function Dashboard({ onLogout, onBackToWebsite }) {
 
   useEffect(() => {
     // SSE for WhatsApp Web Status
-    const sse = new EventSource('http://localhost:5000/api/whatsapp/stream');
+    const sse = new EventSource(`${API_BASE}/api/whatsapp/stream`);
     sse.onmessage = (e) => {
       try {
         const data = JSON.parse(e.data);
@@ -238,7 +239,7 @@ function Dashboard({ onLogout, onBackToWebsite }) {
 
             // Fallback fetch if chats weren't in the status message
             if (data.status === 'READY' && (!data.chats || data.chats.length === 0)) {
-              fetch('http://localhost:5000/api/whatsapp/chats')
+              fetch(`${API_BASE}/api/whatsapp/chats`)
                 .then(res => res.json())
                 .then(chats => {
                   if (!chats.error && Array.isArray(chats)) {
@@ -503,7 +504,7 @@ function Dashboard({ onLogout, onBackToWebsite }) {
     setChatInput('');
 
     try {
-      await fetch('http://localhost:5000/api/whatsapp/send-message', {
+      await fetch(`${API_BASE}/api/whatsapp/send-message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
